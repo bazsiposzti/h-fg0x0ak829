@@ -40,16 +40,17 @@ EOF
 
 default_conf() {
   cat <<'EOF'
-# Hírforrások: Név|RSS-cím|Csoport|Alapkategória   (a # kezdetű sor megjegyzés)
+# Hírforrások: Név|RSS-cím|Csoport|Alapkategória|Tartalék-cím   (a # kezdetű sor megjegyzés)
 # A Csoport az oldal felső füle (alap: Magyar). Az Alapkategória akkor kell,
-# ha a hírből nem derül ki a rovat (alap: Egyéb).
+# ha a hírből nem derül ki a rovat (alap: Egyéb). A Tartalék-címet akkor használja,
+# ha az elsőt nem sikerül letölteni (pl. egy oldal nem engedi a szerverekről jövő kéréseket).
 EOF
   default_sources
 }
 
 default_sources() {
   cat <<'EOF'
-Telex|https://telex.hu/rss|Magyar
+Telex|https://telex.hu/rss|Magyar||https://news.google.com/rss/search?q=when:24h+site:telex.hu&hl=hu&gl=HU&ceid=HU:hu
 24.hu|https://24.hu/feed/|Magyar
 444|https://444.hu/feed|Magyar
 HVG|https://hvg.hu/rss|Magyar
@@ -175,7 +176,7 @@ parse_feed() {
 # ---------- Letöltés párhuzamosan ----------
 declare -a NAMES=() GRPS=()
 idx=0
-while IFS='|' read -r name url group fallback; do
+while IFS='|' read -r name url group fallback backup; do
   [[ -z $name || $name == \#* ]] && continue
   group=${group:-Magyar}; fallback=${fallback:-Egyéb}
   [[ -n $FILTER && ${name,,} != *"$FILTER"* ]] && continue
@@ -183,9 +184,14 @@ while IFS='|' read -r name url group fallback; do
   NAMES+=("$name")
   [[ " ${GRPS[*]} " == *" $group "* ]] || GRPS+=("$group")
   (
-    if curl -fsSL -m 20 -A "$UA" -o "$TMP/$idx.xml" "$url"; then
+    fetch() { curl -fsSL -m 20 --retry 2 -A "$UA" -o "$TMP/$idx.xml" "$1" 2> "$TMP/$idx.err"; }
+    if fetch "$url"; then
       parse_feed "$name" "$TMP/$idx.xml" "$group" "$fallback" "$url" > "$TMP/$idx.tsv"
+    elif [[ -n $backup ]] && fetch "$backup"; then
+      echo "$name: a fő cím nem elérhető, a tartalék címet használom." >&2
+      parse_feed "$name" "$TMP/$idx.xml" "$group" "$fallback" "$backup" > "$TMP/$idx.tsv"
     else
+      echo "Nem sikerült letölteni: $name – $(tail -n 1 "$TMP/$idx.err")" >&2
       : > "$TMP/$idx.hiba"
     fi
   ) &
