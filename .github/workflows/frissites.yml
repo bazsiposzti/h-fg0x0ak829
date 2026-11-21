@@ -1,0 +1,51 @@
+# Félóránként lefuttatja a hírolvasót, és az elkészült oldalt kiteszi a GitHub Pages-re.
+name: Hírek frissítése
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"     # minden óra 7. és 37. percében (a GitHub néha késik pár percet)
+  workflow_dispatch:            # kézi indítás az Actions fülön
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Europe/Budapest       # magyar idő a dátumokhoz
+      LANG: C.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: xmllint telepítése
+        run: sudo apt-get install -y --no-install-recommends libxml2-utils
+
+      - name: Hírek letöltése és az oldal elkészítése
+        run: |
+          mkdir -p public
+          ./hirek.sh -c forrasok.conf -o public/index.html
+          cp web/* public/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
