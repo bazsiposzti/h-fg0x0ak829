@@ -29,11 +29,22 @@ jobs:
       - name: xmllint telepítése
         run: sudo apt-get install -y --no-install-recommends libxml2-utils
 
-      - name: Hírek letöltése és az oldal elkészítése
+      # A titkosítatlan oldal csak a futtató gép ideiglenes mappájába kerül, a közzétett
+      # public/ mappába kizárólag a jelszóval titkosított változat. Jelszó nélkül hírek nem mennek ki.
+      - name: Hírek letöltése, titkosítása és az oldal elkészítése
+        env:
+          HIREK_JELSZO: ${{ secrets.HIREK_JELSZO }}
         run: |
           mkdir -p public
-          ./hirek.sh -c forrasok.conf -o public/index.html
           cp web/* public/
+          if [ -z "$HIREK_JELSZO" ]; then
+            echo "::warning::Nincs beállítva a HIREK_JELSZO titok, ezért csak egy tájékoztató oldal kerül ki, hírek nélkül."
+            printf '%s\n' '<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><title>Hírek</title></head><body style="font-family:system-ui;display:grid;place-items:center;min-height:90vh;color:#6c6b70"><p>Az oldal jelenleg nem elérhető.</p></body></html>' > public/index.html
+          else
+            ./hirek.sh -c forrasok.conf -o "$RUNNER_TEMP/hirek.html"
+            ./titkosit.sh "$RUNNER_TEMP/hirek.html" public/index.html
+            rm -f "$RUNNER_TEMP/hirek.html"
+          fi
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

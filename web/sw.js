@@ -1,6 +1,6 @@
 // Egyszerű offline gyorsítótár: mindig a hálózatról próbálja a legfrissebbet,
 // és csak ha nincs net, akkor mutatja a legutóbb letöltött változatot.
-const CACHE = 'hirek-v1';
+const CACHE = 'hirek-v2';   // új verziónál a régi (titkosítatlan) gyorsítótár törlődik
 const CORE = ['./', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
 
 self.addEventListener('install', e => {
