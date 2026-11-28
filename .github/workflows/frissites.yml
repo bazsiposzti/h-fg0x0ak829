@@ -3,7 +3,9 @@ name: Hírek frissítése
 
 on:
   schedule:
-    - cron: "7,37 * * * *"     # minden óra 7. és 37. percében (a GitHub néha késik pár percet)
+    # 15 percenként. A GitHub terhelés idején késlelteti vagy kihagyja az ütemezett futásokat,
+    # ezért sűrűbb időzítés kell, hogy a kimaradások ne okozzanak órás lyukakat.
+    - cron: "3,18,33,48 * * * *"
   workflow_dispatch:            # kézi indítás az Actions fülön
   push:
     branches: [main]

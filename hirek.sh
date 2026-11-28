@@ -460,6 +460,15 @@ html_head() {
   body.compact .card h3 { font-size:15.5px; font-weight:600; }
   body.compact .info { margin-bottom:2px; }
 
+  /* Régi hírek figyelmeztetés */
+  .stale { display:flex; gap:10px; align-items:flex-start; margin:16px 0 0; padding:12px 14px; border-radius:12px;
+           background:color-mix(in srgb, #d97706 12%, var(--surface)); border:1px solid color-mix(in srgb, #d97706 35%, var(--line));
+           font-size:13.5px; color:var(--text); }
+  .stale svg { color:#d97706; flex:none; margin-top:1px; }
+  .stale button { margin-left:auto; flex:none; border:1px solid var(--line); background:var(--surface); border-radius:9px; padding:5px 10px; cursor:pointer; font-size:13px; }
+
+  /* Szűrőpanel (csak telefonon/tableten használt) */
+  .sheet-bg, .sheet { display:none; }
   .empty { text-align:center; color:var(--muted); padding:72px 16px; }
   .empty svg { color:var(--faint); }
   .empty p { margin:10px 0 16px; }
@@ -475,7 +484,7 @@ html_head() {
     .layout { display:block; }
     .when { display:none; }
     .search { flex:1 1 auto; margin-left:0; }
-    .search kbd, .keys, .side h4, .d-only { display:none !important; }
+    .search kbd, .keys, .side h4, .d-only, .side .srcs, #theme { display:none !important; }
     .m-only { display:flex !important; }
     /* Szűrősáv a fejléc alatt, vízszintesen görgethető sorokkal */
     .side { position:sticky; top:var(--hh); z-index:19; max-height:none; overflow:visible; margin:0 -16px; padding:8px 16px 10px;
@@ -483,7 +492,7 @@ html_head() {
     .filters { flex-direction:row; overflow-x:auto; scrollbar-width:none; gap:6px; padding:2px 0; }
     .filters::-webkit-scrollbar { display:none; }
     .filters + .filters, .side-sec + .side-sec { margin-top:6px; }
-    .chip { width:auto; flex:none; border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:6px 12px; font-size:13.5px; }
+    .chip { width:auto; flex:none; border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:8px 14px; font-size:14px; min-height:38px; }
     .chip[aria-pressed="true"] { background:var(--text); color:var(--bg); border-color:var(--text); box-shadow:none; }
     .chip[aria-pressed="true"] .n { color:inherit; opacity:.7; }
     .chip .n { margin-left:2px; }
@@ -493,12 +502,42 @@ html_head() {
             background:color-mix(in srgb, var(--surface) 94%, transparent); border-top:1px solid var(--line);
             padding:6px 6px calc(6px + env(safe-area-inset-bottom)); }
     .tab { flex:1; flex-direction:column; gap:3px; padding:6px 2px; font-size:11.5px; font-weight:600; text-align:center;
-           color:var(--muted); border-radius:12px; }
+           color:var(--muted); border-radius:12px; position:relative; min-height:50px; }
+    .tab .flag { position:absolute; top:5px; left:calc(50% + 7px); width:8px; height:8px; border-radius:50%; background:var(--accent);
+                 box-shadow:0 0 0 2px var(--surface); }
     .tab .n { display:none; }
     .tab[aria-pressed="true"] { background:transparent; box-shadow:none; color:var(--accent); }
     .tab[aria-pressed="true"] svg { color:var(--accent); }
     main { padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
     .fab { bottom:calc(84px + env(safe-area-inset-bottom)); right:16px; }
+    /* Egy sorba férő hírfejléc: a rovat neve szükség esetén rövidül, az ÚJ címke nem csúszik új sorba */
+    .info { flex-wrap:nowrap; white-space:nowrap; min-width:0; }
+    .info .cat { overflow:hidden; text-overflow:ellipsis; min-width:0; }
+    .card.hero .thumb { aspect-ratio:2/1; }
+
+    /* Szűrőpanel alulról felcsúszva */
+    .sheet-bg { display:block; position:fixed; inset:0; z-index:39; background:rgba(0,0,0,.35); opacity:0; transition:opacity .2s; }
+    .sheet { display:block; position:fixed; left:0; right:0; bottom:0; z-index:40; max-height:82vh; overflow-y:auto;
+             background:var(--surface); border-radius:20px 20px 0 0; box-shadow:0 -8px 32px rgba(0,0,0,.18);
+             padding:8px 18px calc(20px + env(safe-area-inset-bottom)); transform:translateY(105%); transition:transform .25s ease; }
+    body.sheet-open .sheet { transform:none; }
+    body.sheet-open .sheet-bg { opacity:1; }
+    body.sheet-open { overflow:hidden; }
+    .sheet-bg[hidden], .sheet[hidden] { display:none !important; }
+    .grab { width:40px; height:5px; border-radius:3px; background:var(--line); margin:4px auto 10px; }
+    .sheet-head { display:flex; align-items:center; justify-content:space-between; }
+    .sheet-head h3 { margin:0; font-size:18px; }
+    .sheet-head button { border:0; background:var(--accent); color:#fff; font-weight:600; border-radius:10px; padding:8px 16px; cursor:pointer; }
+    .sheet h4 { display:block !important; margin:20px 0 10px; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); }
+    .srcgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .srcgrid .chip, .toggles .chip { width:100%; border-radius:12px; min-height:44px; }
+    .toggles { display:grid; gap:8px; }
+    .seg { display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; padding:4px; background:var(--surface-2); border-radius:12px; }
+    .seg button { border:0; background:transparent; padding:9px 4px; border-radius:9px; font-size:13.5px; cursor:pointer; color:var(--muted); font-weight:600; }
+    .seg button[aria-pressed="true"] { background:var(--surface); color:var(--text); box-shadow:var(--shadow); }
+    .sheet .reset { width:100%; margin-top:20px; border:1px solid var(--line); background:transparent; border-radius:12px; padding:11px; cursor:pointer; font-size:14px; }
+    .sheet-meta { margin:14px 0 0; text-align:center; font-size:12.5px; color:var(--muted); }
+
     /* Görgetéskor a fejléc és a szűrősáv elbújik, felfelé görgetésre visszajön */
     body.hide-bars .top { transform:translateY(-100%); }
     /* A szűrősávot nem eltolással rejtjük, mert akkor a benne lévő alsó sáv is vele mozogna */
@@ -506,13 +545,22 @@ html_head() {
   }
   @media (max-width:600px) {
     .brand span { display:none; }
-    .card { grid-template-columns:minmax(0, 1fr) 92px; gap:12px; padding:13px 13px 13px 15px; border-radius:14px; margin-bottom:10px; }
-    .thumb { width:92px; border-radius:10px; }
-    .card h3 { font-size:16px; }
-    .card p { display:none; }
-    .card.hero .thumb { aspect-ratio:16/9; }
-    .card.hero > div { padding:14px 16px 18px; }
-    .card.hero p { display:-webkit-box; }
+    /* Telefonos kártya: felül teljes szélességű forrás-sor, alatta a cím és mellette a kép */
+    .card { grid-template-columns:minmax(0, 1fr) 96px; grid-template-areas:"info info" "title thumb" "desc thumb";
+            column-gap:12px; row-gap:6px; align-items:start; padding:12px 13px 14px 15px; border-radius:14px; margin-bottom:10px; }
+    .card > div { display:contents; }
+    .card .info { grid-area:info; margin:0; }
+    .card h3 { grid-area:title; font-size:16px; line-height:1.32; }
+    .card p { grid-area:desc; display:none; }
+    .thumb { grid-area:thumb; width:96px; border-radius:10px; }
+    .card.noimg { grid-template-columns:minmax(0, 1fr); grid-template-areas:"info" "title" "desc"; }
+    /* Vezető hír: kép felül, alatta szöveg */
+    .card.hero { grid-template-columns:minmax(0, 1fr); grid-template-areas:"thumb" "info" "title" "desc"; row-gap:8px; padding:0 0 16px; }
+    .card.hero .thumb { width:100%; aspect-ratio:2/1; border-radius:0; }
+    .card.hero .info, .card.hero h3, .card.hero p { margin-left:16px; margin-right:16px; }
+    .card.hero h3 { font-size:19px; }
+    .card.hero p { display:-webkit-box; -webkit-line-clamp:2; font-size:14px; margin-top:0; }
+    body.compact .card { grid-template-areas:"info" "title"; grid-template-columns:minmax(0, 1fr); row-gap:3px; }
     .search input { font-size:16px; }   /* 16px: a telefon nem nagyít rá */
   }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
@@ -535,6 +583,7 @@ icon() {
     frissit)    p='<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>' ;;
     tema)       p='<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>' ;;
     fel)        p='<path d="M12 19V5M5 12l7-7 7 7"/>' ;;
+    szuro)      p='<path d="M4 6h16M7 12h10M10 18h4"/>' ;;
     ures)       p='<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8.5 11h5"/>' ;;
   esac
   printf '<svg width="%s" height="%s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>' \
@@ -607,8 +656,19 @@ html_script() {
   });
   const meta = $('#meta');
   if (meta) {
-    const built = new Date(+meta.dataset.ts * 1000);
-    meta.innerHTML = `Frissítve ${ago(Math.round((now - built) / 60000))} · ${cards.length} hír` + (seen ? ` · <b>${newCount} új</b>` : '');
+    const built = new Date(+meta.dataset.ts * 1000), age = Math.round((now - built) / 60000);
+    const line = `Frissítve ${ago(age)} · ${cards.length} hír` + (seen ? ` · <b>${newCount} új</b>` : '');
+    meta.innerHTML = line;
+    $('#sheetMeta') && ($('#sheetMeta').innerHTML = line);
+    // Ha a hírek régiek (a GitHub időnként kihagyja az ütemezett frissítést), szólunk
+    if (age > 90) {
+      const st = $('#stale');
+      const when = ymd(built) === today ? `ma ${hm(built)}-kor` : built.toLocaleString('hu-HU', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+      st.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`
+        + `<span>A hírek utoljára <b>${when}</b> frissültek (${ago(age)}). A következő frissítés hamarosan érkezik.</span><button type="button" id="staleReload">Újratöltés</button>`;
+      st.hidden = false;
+      $('#staleReload').addEventListener('click', () => location.reload());
+    }
   }
 
   // --- Szűrés ---
@@ -649,6 +709,7 @@ html_script() {
       b.hidden = n === 0 && v !== 'all' && !pressed;
     }
     kbIndex = -1;
+    const flag = $('#sheetBtn .flag'); if (flag) flag.hidden = !(state.src !== 'all' || state.onlyNew);
     store.set('hirek-szuro', { grp: state.grp, cat: state.cat, src: state.src, onlyNew: state.onlyNew, compact: state.compact });
   }
 
@@ -665,7 +726,8 @@ html_script() {
       if (state.cat !== 'all' && count('cat', state.cat) === 0) state.cat = 'all';
     }
     apply();
-    if (k !== 'view') window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (k !== 'view' && !document.body.classList.contains('sheet-open')) window.scrollTo({ top: 0, behavior: 'smooth' });
+    else if (k !== 'view') window.scrollTo({ top: 0 });
   });
   q.addEventListener('input', () => { state.text = q.value; apply(); });
   $('#home')?.addEventListener('click', e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
@@ -677,12 +739,28 @@ html_script() {
     if (t === 'auto') { delete document.documentElement.dataset.theme; try { localStorage.removeItem('hirek-tema'); } catch (e) {} }
     else { document.documentElement.dataset.theme = t; try { localStorage.setItem('hirek-tema', t); } catch (e) {} }
     themeBtn.title = themeNames[t]; themeBtn.setAttribute('aria-label', themeNames[t]);
+    $$('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
   };
+  $$('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
   setTheme(document.documentElement.dataset.theme || 'auto');
   themeBtn.addEventListener('click', () => {
     const cur = document.documentElement.dataset.theme || 'auto';
     setTheme(themes[(themes.indexOf(cur) + 1) % themes.length]);
   });
+
+  // --- Szűrőpanel (telefonon) ---
+  const sheet = $('#sheet'), sheetBg = $('#sheetBg');
+  function openSheet() {
+    sheet.hidden = false; sheetBg.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('sheet-open')));
+  }
+  function closeSheet() {
+    document.body.classList.remove('sheet-open');
+    setTimeout(() => { if (!document.body.classList.contains('sheet-open')) { sheet.hidden = true; sheetBg.hidden = true; } }, 260);
+  }
+  $('#sheetBtn')?.addEventListener('click', openSheet);
+  $('#sheetClose')?.addEventListener('click', closeSheet);
+  sheetBg?.addEventListener('click', closeSheet);
 
   // --- Frissítés, vissza a tetejére, elbújó fejléc ---
   const side = $('.side');
@@ -716,6 +794,7 @@ html_script() {
   }
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.body.classList.contains('sheet-open')) { if (e.key === 'Escape') closeSheet(); return; }
     if (document.activeElement === q) {
       if (e.key === 'Escape') { q.value = ''; state.text = ''; q.blur(); apply(); }
       return;
@@ -770,12 +849,12 @@ show_html() {
         printf '<button class="tab" data-f="grp:%s">%s<span>%s</span><span class="n">%d</span></button>\n' \
           "$(grp_id "$g")" "$(icon "$i")" "$(esc "$g")" "$n"
       done
+      printf '<button class="tab m-only" id="sheetBtn" type="button" aria-haspopup="dialog">%s<span>Szűrők</span><i class="flag" hidden></i></button>\n' "$(icon szuro)"
       printf '</nav>\n'
     fi
 
     # Rovatok (a darabszámokat a JavaScript frissíti a többi szűrő szerint)
-    printf '<div class="side-sec"><h4>Rovatok</h4><nav class="filters" aria-label="Rovatok">\n'
-    printf '<button class="chip m-only" data-f="new:1">%s<span>Csak új</span></button>\n' "$(icon uj 15)"
+    printf '<div class="side-sec cats"><h4>Rovatok</h4><nav class="filters" aria-label="Rovatok">\n'
     printf '<button class="chip" data-f="cat:all"><span class="dot"></span><span>Minden rovat</span><span class="n">%d</span></button>\n' "$total"
     for c in "${CATEGORIES[@]}"; do
       n=$(awk -F'\t' -v c="$c" '$4 == c' "$TMP/all.tsv" | wc -l)
@@ -787,14 +866,13 @@ show_html() {
     printf '</nav></div>\n'
 
     # Források
-    printf '<div class="side-sec"><h4>Források</h4><nav class="filters" aria-label="Források">\n'
+    printf '<div class="side-sec srcs"><h4>Források</h4><nav class="filters" aria-label="Források">\n'
     printf '<button class="chip" data-f="src:all"><span class="badge" style="--src:var(--faint)">%s</span><span>Minden forrás</span></button>\n' "∗"
     for src in "${NAMES[@]}"; do
       n=$(awk -F'\t' -v s="$src" '$2 == s' "$TMP/all.tsv" | wc -l)
       printf '<button class="chip" data-f="src:%s"><span class="badge" style="--src:%s">%s</span><span>%s</span><span class="n">%d</span></button>\n' \
         "$(src_id "$src")" "${SRC_COLOR[$src]}" "$(esc "$(src_badge "$src")")" "$(esc "$src")" "$n"
     done
-    printf '<button class="chip m-only" data-f="view:compact">%s<span>Kompakt</span></button>\n' "$(icon kompakt 15)"
     printf '</nav></div>\n'
 
     # Nézet-beállítások (csak nagy képernyőn; telefonon a sorok végén vannak)
@@ -803,7 +881,7 @@ show_html() {
     printf '<button class="chip" data-f="view:compact">%s<span>Kompakt lista</span></button>\n' "$(icon kompakt 16)"
     printf '</nav></div>\n'
     printf '<p class="keys"><kbd>/</kbd> keresés &nbsp; <kbd>j</kbd> <kbd>k</kbd> lépés<br><kbd>o</kbd> megnyitás &nbsp; <kbd>Esc</kbd> törlés</p>\n'
-    printf '</aside>\n<main id="feed">\n'
+    printf '</aside>\n<main id="feed">\n<div class="stale" id="stale" hidden></div>\n'
 
     if (( ${#FAILED[@]} )); then
       printf '<p class="err">Nem sikerült letölteni: %s</p>\n' "$(esc "${FAILED[*]}")"
@@ -832,6 +910,24 @@ show_html() {
     printf '<div class="empty" id="empty" hidden>%s<p>Nincs a szűrésnek megfelelő hír.</p><button data-f="reset:1">Szűrők törlése</button></div>\n' "$(icon ures 40)"
     printf '</main>\n</div>\n'
     printf '<button class="fab" id="totop" hidden title="Vissza a tetejére" aria-label="Vissza a tetejére">%s</button>\n' "$(icon fel 20)"
+
+    # Szűrőpanel telefonra: források, nézet, téma
+    printf '<div class="sheet-bg" id="sheetBg" hidden></div>\n'
+    printf '<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Szűrők és nézet" hidden><div class="grab"></div>\n'
+    printf '<div class="sheet-head"><h3>Szűrők és nézet</h3><button type="button" id="sheetClose">Kész</button></div>\n'
+    printf '<h4>Források</h4><div class="srcgrid">\n'
+    printf '<button class="chip" data-f="src:all"><span class="badge" style="--src:var(--faint)">∗</span><span>Mind</span></button>\n'
+    for src in "${NAMES[@]}"; do
+      n=$(awk -F'\t' -v s="$src" '$2 == s' "$TMP/all.tsv" | wc -l)
+      printf '<button class="chip" data-f="src:%s"><span class="badge" style="--src:%s">%s</span><span>%s</span><span class="n">%d</span></button>\n' \
+        "$(src_id "$src")" "${SRC_COLOR[$src]}" "$(esc "$(src_badge "$src")")" "$(esc "$src")" "$n"
+    done
+    printf '</div>\n<h4>Nézet</h4><div class="toggles">\n'
+    printf '<button class="chip" data-f="new:1">%s<span>Csak az új hírek</span></button>\n' "$(icon uj 16)"
+    printf '<button class="chip" data-f="view:compact">%s<span>Kompakt lista (kép nélkül)</span></button>\n' "$(icon kompakt 16)"
+    printf '</div>\n<h4>Téma</h4><div class="seg"><button type="button" data-theme-set="auto">Automatikus</button><button type="button" data-theme-set="light">Világos</button><button type="button" data-theme-set="dark">Sötét</button></div>\n'
+    printf '<button class="reset" type="button" data-f="reset:1">Minden szűrő törlése</button>\n'
+    printf '<p class="sheet-meta" id="sheetMeta"></p></section>\n'
     html_script
     printf '</body></html>\n'
   } > "$OUT_HTML"
