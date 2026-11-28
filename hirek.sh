@@ -18,7 +18,8 @@ MODE=html
 FILTER=""
 CATFILTER=""
 GROUPFILTER=""
-UA="Mozilla/5.0 (X11; Linux x86_64) hirek.sh"
+# Őszinte azonosítás: a script programként mutatkozik be, nem adja ki magát böngészőnek
+UA="hirek.sh/1.0 (personal RSS reader)"
 
 # A kategóriák sorrendje az oldalon és a terminálban
 CATEGORIES=("Belföld" "Külföld" "Gazdaság" "Tech & tudomány" "Sport" "Kultúra & életmód" "Vélemény" "Egyéb")
