@@ -1,8 +1,8 @@
 # Hírek
 
-Saját RSS-hírolvasó Bash-ben: magyar, szegedi és nemzetközi hírek egy oldalon, kategóriák szerint.
+Saját RSS-hírolvasó Bash-ben. Személyes használatra.
 
-- **Mobilon:** a GitHub Actions félóránként frissíti, és a GitHub Pages-en érhető el. Telefonon a Chrome menüjében a *Hozzáadás a kezdőképernyőhöz* gombbal alkalmazásként telepíthető.
+- **Mobilon:** a GitHub Actions félóránként frissíti, és a GitHub Pages-en érhető el.
 - **Gépen:** `./hirek.sh` (böngészőben), `./hirek.sh -t` (terminálban), `./hirek.sh -h` (súgó).
 
 | Fájl | Szerepe |
