@@ -44,13 +44,14 @@ default_conf() {
 # A Csoport az oldal felső füle (alap: Magyar). Az Alapkategória akkor kell,
 # ha a hírből nem derül ki a rovat (alap: Egyéb). A Tartalék-címet akkor használja,
 # ha az elsőt nem sikerül letölteni (pl. egy oldal nem engedi a szerverekről jövő kéréseket).
+# Ha nincs megadva, a Google Hírekben keres az oldal domainjére (site:…), az utolsó 24 órára.
 EOF
   default_sources
 }
 
 default_sources() {
   cat <<'EOF'
-Telex|https://telex.hu/rss|Magyar||https://news.google.com/rss/search?q=when:24h+site:telex.hu&hl=hu&gl=HU&ceid=HU:hu
+Telex|https://telex.hu/rss|Magyar
 24.hu|https://24.hu/feed/|Magyar
 444|https://444.hu/feed|Magyar
 HVG|https://hvg.hu/rss|Magyar
@@ -182,6 +183,12 @@ while IFS='|' read -r name url group fallback backup; do
   [[ -n $FILTER && ${name,,} != *"$FILTER"* ]] && continue
   [[ -n $GROUPFILTER && ${group,,} != *"$GROUPFILTER"* ]] && continue
   NAMES+=("$name")
+  # Automatikus tartalék: Google Hírek-keresés az oldal domainjére (magyar forrásnál magyarul)
+  if [[ -z $backup && $url != *news.google.com* ]]; then
+    domain=${url#*://}; domain=${domain%%/*}; domain=${domain#www.}; domain=${domain#feeds.}; domain=${domain#rss.}
+    if [[ $group == Magyar || $group == Szeged ]]; then gl="hl=hu&gl=HU&ceid=HU:hu"; else gl="hl=en-US&gl=US&ceid=US:en"; fi
+    backup="https://news.google.com/rss/search?q=when:24h+site:$domain&$gl"
+  fi
   [[ " ${GRPS[*]} " == *" $group "* ]] || GRPS+=("$group")
   (
     fetch() { curl -fsSL -m 20 --retry 2 -A "$UA" -o "$TMP/$idx.xml" "$1" 2> "$TMP/$idx.err"; }
